@@ -1,63 +1,61 @@
-# rgarage_pursuitv2 — Installation on vRP, Creative Network and Creative V5
+# rgarage_pursuitv2 — Installation
+
+Pursuit mode for police cars: tiers **D, C, B, A, S**, each one a little better than the
+civilian cars of that class, and a letter on the windshield that every player sees.
 
 ---
 
-## 1. Dependencies
+## 1. Files and dependencies
 
-Start these **before** `rgarage_pursuitv2` in `server.cfg`:
-
-- `vrp`
-- `oxmysql`
-- `ox_lib`
+Put the `rgarage_pursuitv2` folder in your `resources` and start it after your framework, `oxmysql`
+and `ox_lib`:
 
 ```cfg
-ensure vrp
 ensure oxmysql
 ensure ox_lib
 ensure rgarage_pursuitv2
 ```
 
-## 2. Database
+The two database tables are created on the first start (`rgarage_pursuitv2.sql` is there
+for manual installs; `config.Storage = "file"` works with no database).
 
-Nothing to run: the two tables are created on the first start.
+## 2. Framework
 
-- `rgarage_pursuit_led` — the LED spot of each vehicle model
-- `rgarage_pursuit_ref` — the tier references captured in game
+| Framework | config.lua | fxmanifest.lua (`server_scripts`) |
+|---|---|---|
+| vRP, Creative Network and Creative V5 | `config.Framework = "vrp"` | keep `'@vrp/lib/utils.lua'` |
+| QBCore | `config.Framework = "qb"` | comment out `'@vrp/lib/utils.lua'` |
+| ESX | `config.Framework = "esx"` | comment out `'@vrp/lib/utils.lua'` |
+| VRPeX | `config.Framework = "vrpex"` | keep `'@vrp/lib/utils.lua'` |
+| Standalone | `config.Framework = "standalone"` | comment out `'@vrp/lib/utils.lua'` |
 
-`rgarage_pursuitv2.sql` is there for manual installs. No database at all? Set
-`config.Storage = "file"` and everything goes to JSON files inside the resource.
+On QBCore, ESX and Standalone the vRP line has to stay commented out (the zip ships it
+that way), or the resource does not start. Standalone: a group is the ace `rgarage_pursuitv2.<group>`
+(`add_ace group.police rgarage_pursuitv2.police allow`).
 
-## 3. config.lua
+## 3. Language
 
-```lua
-config.Framework = "vrp"    -- "creative_network" and "creative_v5" also accepted
-config.Language  = "en"   -- en, pt_br, es, fr, de, it, ru, zh, ja, ko
-```
+`config.Language`: en, pt_br, es, fr, de, it, ru, zh, ja, ko.
 
-## 4. fxmanifest.lua
-
-Keep this line **active** (it gives the script access to vRP):
-
-```lua
-server_scripts {
-    '@vrp/lib/utils.lua',
-    'modules/bridge/server.lua',
-    'server/main.lua'
-}
-```
-
-## 5. Who can turn it on
+## 4. Who can turn it on
 
 ```lua
 config.Access = {
-    groups     = { ["policia.permissao"] = true },   -- {} = anyone driving a listed car
+    groups     = { ["police"] = true },   -- {} = anyone driving a listed car
     tierGroups = {
-        ["S"] = { ["policia.comando"] = true },
+        ["S"] = { ["police"] = 3 },   -- grade 3 or higher
     },
 }
 ```
 
-A vRP **permission or group name**, exactly as your base writes it (e.g. `"policia.permissao"` or `"Police"`). The value is always `true`.
+What a group is on each framework:
+
+| Framework | A group is | Value |
+|---|---|---|
+| vRP / Creative / VRPeX | a permission or group name | `true` |
+| QBCore | a job or gang name | `true`, or the minimum grade (`3`) |
+| ESX | an ESX group or a job name | `true` |
+| Standalone | the ace `rgarage_pursuitv2.<group>` | `true` |
 
 `tierGroups` is optional: an extra requirement for one tier. A tier without an entry only
 needs `groups`.
@@ -70,11 +68,11 @@ them**, so on most servers nothing needs to change. To add someone:
 config.StaffList = {
     enabled = true,
     command = "pursuitlist",
-    groups  = { ["Admin"] = true },
+    groups  = { ["police"] = 4 },
 }
 ```
 
-## 6. The police cars
+## 5. The police cars
 
 One line per spawn name in `config.Vehicles`:
 
@@ -92,13 +90,14 @@ Mass, damage, brakes, steering and suspension always come from the car's own
 `handling.meta`. The script only changes acceleration, top speed, gear shifts, drag,
 engine response and grip.
 
-## 7. The tiers
+## 6. The tiers
 
 The default ladder is **D, C, B, A, S** (weakest first). Each tier copies a **reference**:
 the handling of a typical civilian car of that class on your server. The police car gets
-those numbers **plus a small edge** (`config.PoliceEdge`, by default +6% pull, +2% top
-speed, +5% grip), so in every tier it is a little better than the cars it chases and never
-far ahead.
+those numbers **plus an edge** (`config.PoliceEdge`, by default +9% pull, +3% top speed,
++6% grip), so in every tier it is a little better than the cars it chases and never far
+ahead. A tier can carry its own `edge`: by default A (+15% pull, +4% top speed) and S
+(+22% pull, +7% top speed), the classes where civilian A and S cars pull the same.
 
 **The easy way: capture the references in game.** Sit in a stock civilian car that is
 typical of the class (no tuning chip, no remap) and type:
@@ -119,7 +118,7 @@ back for each police car (`config.DriveLayout`), so a 60/40 police car is compar
 tier in `config.Tiers`. A tier without `reference` works as percentages over the police
 car's own handling (`power`, `topSpeed`, `grip`...), the way older versions did.
 
-## 8. The windshield LED
+## 7. The windshield LED
 
 Every car with pursuit on shows the letter of its tier to **every player around it**, so
 the person being chased knows what is behind them. The officer driving sees the tier on
@@ -138,7 +137,7 @@ Every car of that model uses the spot from then on. When all models are placed y
 The letters are `led/<tier>.png` (128x128, transparent background). Swap a file to change a
 letter or its colour, no 3D tools needed.
 
-## 9. Check it works
+## 8. Check it works
 
 1. In a police car, `/pursuittune` prints in F8 the numbers of every tier on that car.
    The first line is the drive layout the script read.
@@ -146,34 +145,45 @@ letter or its colour, no 3D tools needed.
    (press **U** between runs) and once in a civilian car: F8 shows a table with 0-100,
    0-160 and top speed side by side.
 
-## 10. Commands and keys
+## 9. Commands and keys
 
 | Key / command | Who | What it does |
 |---|---|---|
 | **Y** (`pursuittoggle`) | the driver | Pursuit on / off. On goes straight to the tier last used on that model |
 | **U** (`pursuitmode`) | the driver | Next tier the car and the officer may use (only while on) |
 | `/pursuithud` | the driver | Drag the on-screen badge. `/pursuithud reset` puts it back |
+| `/pursuithelp` | the driver | Shows the pursuit tutorial card again |
 | `/pursuittune` | anyone in a listed car | Prints in F8 what every tier writes on that car |
 | `/pursuitled` | staff | Place the windshield LED of the model you sit in. `/pursuitled remove` deletes it |
+| `pursuitled_reset <model \| all>` | server console | Deletes the spot placed on this server: the model goes back to its base spot (`led_defaults.json`). The spots in use before go to `led_backup.json` |
+| `pursuitled_import [file]` | server console | Loads LED spots for many models at once from a JSON file in the resource (`{ "model": { "x", "y", "z", "rx", "ry", "rz", "bone" } }`, `bone` optional: `forks_u` / `handlebars` / `forks_l` for a bike screen that turns with the bars). The spots in use before go to `led_backup.json` |
 | `/pursuitref <tier>` | staff | Copy the car you sit in as that tier's reference. `reset` goes back to config |
 | `/pursuittest` | staff | Times 0-100, 0-160 and top speed of the car you drive. `clear` / `show` |
 | `/pursuitlist` | staff (and console) | Every car with pursuit on: tier, plate, officer, for how long. Pick one for GPS |
 
 Players can rebind **Y** and **U** in GTA's settings (Key Bindings > FiveM).
 
-## 11. Other settings worth knowing
+## 10. Other settings worth knowing
 
 | Setting | What it does |
 |---|---|
-| `config.Switch.cooldownMs` | Minimum time between two changes (on, off, tier). Default 5 s |
+| `config.Switch.cooldownMs` | Minimum time between two changes (on, off, tier). Default 0 (none) |
 | `config.Switch.maxSpeedToSwitch` | Only allow tier changes below this speed. 0 = any speed |
 | `config.Switch.blendMs` | The handling slides into the new tier over this time |
+| `config.Exit.keepTier` | `true` (default): the tier stays on the car when the driver gets out, and the car comes back on in that tier when a driver who may use it gets in. `false`: getting out turns pursuit off |
+| `config.Exit.parkedLed` | The LED while nobody is at the wheel, always on the car: `"dim"` (default, still lit, softer glow) or `"lit"` (as when driving) |
 | `config.Feedback` | LED blinks on every change, and the driver's sounds |
+| `config.HUD.layout` | `"compact"` (default): one small square with the active tier, plus "like civil S" while off. `"ladder"`: the whole ladder |
+| `config.HUD.idleOpacity` / `idleAfterMs` | The badge fades to this opacity after this long without a change, full again on the next one. `1` / `0` = never fades |
+| `config.HUD.position` | Where the badge sits until the player moves it (right edge in px, top in % of the screen) |
+| `config.Tutorial` | Card that explains pursuit the first time a player drives a listed car (once per player) |
+| `config.StockTier.likeTier` | Tells the driver what the car is like with pursuit off (e.g. `"S"`: a civilian tier S car): a thin line under the badge for as long as it is off, plus a notice when it is switched off. `false` = neither |
 | `config.Led.drawDistance` | How far away the LED is drawn |
+| `led_defaults.json` | Base LED spot per vehicle model (same format as `pursuitled_import`). Used while nobody placed one on the server; a spot placed in game wins |
 | `config.Storage` | `"database"` (default) or `"file"` |
 | `config.Webhook` (`shared/webhook.lua`) | Discord log of tier changes, LED spots and references |
 
-## 12. Integration
+## 11. Integration
 
 ```lua
 -- client
