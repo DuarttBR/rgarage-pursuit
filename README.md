@@ -42,8 +42,10 @@ The officer driving a listed police car turns pursuit on and walks the tiers the
 
 ## Requirements
 
-- `ox_lib`
-- `oxmysql` (or `config.Storage = "file"`, no database)
+- [`ox_lib`](https://github.com/overextended/ox_lib)
+- [`oxmysql`](https://github.com/overextended/oxmysql) (or `config.Storage = "file"`, no database)
+- **OneSync** enabled on the server
+- **GTA game build 1604 or newer** (`sv_enforceGameBuild`)
 - Your framework, if any
 
 ## Frameworks

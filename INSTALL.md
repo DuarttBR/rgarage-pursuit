@@ -19,6 +19,14 @@ ensure rgarage_pursuitv2
 The two database tables are created on the first start (`rgarage_pursuitv2.sql` is there
 for manual installs; `config.Storage = "file"` works with no database).
 
+The server also needs **OneSync** enabled and **GTA game build 1604 or newer**:
+
+```cfg
+set sv_enforceGameBuild 1604
+```
+
+A newer build than this one is fine: keep yours.
+
 ## 2. Framework
 
 | Framework | config.lua | fxmanifest.lua (`server_scripts`) |
