@@ -40,6 +40,12 @@ The officer driving a listed police car turns pursuit on and walks the tiers the
   <img src="images/screens.jpg" alt="Pursuit System screens" width="900">
 </p>
 
+The tier letters the car shows on its LED:
+
+<p align="center">
+  <img src="images/leds.png" alt="Vehicle LED letters" width="700">
+</p>
+
 ## Requirements
 
 - [`ox_lib`](https://github.com/overextended/ox_lib)
